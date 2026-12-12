@@ -120,7 +120,8 @@ powershell -ExecutionPolicy Bypass -File .\native\build.ps1 -Tools -Verify
 | **拖尾采样率** | `trailHz` | 10 ~ 60 Hz | 30 | 拖尾分段采样密度，不影响 60 Hz 核心模拟记录频率 |
 | **基准颜色** | `color` | RGB 向量 / 拾色器 | `#84d8e0` | 单色模式下的鸟体与拖尾基础颜色 |
 | **鸟群渐变色** | `randomColor` | 开 / 关 | 关 (false) | 开启基于密集核心分群与领鸟传色的动态渐变配色模式 |
-| **亮度 / 对比** | `brightness` / `contrast` | 0.1~2.0 / 0.5~2.0 | 1.31 / 1.20 | 渲染片元着色器色彩明暗与反差增益 |
+| **云雾强度** | `backdrop` | 0~100% | 85% | 调节天空中云雾的可见度，设为 0 恢复纯色深蓝背景 |
+ | **亮度 / 对比** | `brightness` / `contrast` | 0.1~2.0 / 0.5~2.0 | 1.12 / 1.08 | 调节鸟体与拖尾的亮度和明暗反差 |
 | **避开任务栏** | `avoidTaskbar` | 开 / 关 | 开 (true) | 启用手动指定的任务栏排除矩形；触及边界仍按死亡/补生规则处理 |
 | **任务栏位置** | `taskbarPosition` | bottom / top / left / right | bottom | 手动指定任务栏所在方位 |
 | **任务栏厚度** | `taskbarMargin` | 0 ~ 200 px | 48 | 手动指定排除区域厚度（逻辑像素） |

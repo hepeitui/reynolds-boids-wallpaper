@@ -86,7 +86,7 @@
     const resized = changes.resize && resizeCanvas();
     if (changes.restart) restartFlock();
     if (resized || changes.configure) configureSimulation();
-    if (changes.restart || changes.configure || changes.resize) invalidate();
+     if (changes.restart || changes.configure || changes.resize || changes.backdrop) invalidate();
     if (changes.stats || takeover) updateStatsUI();
   }
 

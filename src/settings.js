@@ -21,8 +21,9 @@ function createFlockSettings(inHostWE) {
     trails: true,
     trailDuration: 0.28,
     color: '0.518 0.847 0.878',
-    brightness: 1.31,
-    contrast: 1.2,
+     backdrop: 85,
+     brightness: 1.12,
+     contrast: 1.08,
     randomColor: false,
     avoidTaskbar: true,
     taskbarPosition: 'bottom',
@@ -46,6 +47,7 @@ function createFlockSettings(inHostWE) {
     cohesion: [0, 4, 0.01],
     edge: [0, 0.35, 0.001],
     trailDuration: [0.1, 0.5, 0.01],
+     backdrop: [0, 100, 1],
     brightness: [0.1, 2, 0.01],
     contrast: [0.5, 2, 0.01],
     taskbarMargin: [0, 200, 1],
@@ -63,7 +65,7 @@ function createFlockSettings(inHostWE) {
     taskbarPosition: ['left', 'right', 'top', 'bottom']
   };
   const keys = Object.keys(DEFAULTS);
-  const simulationKeys = keys.filter(key => !['fps', 'renderScale', 'showStats', 'quality', 'seedmode'].includes(key));
+   const simulationKeys = keys.filter(key => !['fps', 'renderScale', 'showStats', 'quality', 'seedmode', 'backdrop'].includes(key));
   const preferences = { ...DEFAULTS };
   if (!inHostWE) preferences.quality = 'standard';
   let current = resolveSettings(preferences);
@@ -107,6 +109,7 @@ function createFlockSettings(inHostWE) {
     if (!takeover && keys.every(key => previous[key] === next[key])) return null;
     current = next;
     return {
+       backdrop: next.backdrop !== previous.backdrop,
       resize: takeover || next.renderScale !== previous.renderScale,
       restart: takeover || next.seedmode !== previous.seedmode,
       configure: simulationKeys.some(key => previous[key] !== next[key]),

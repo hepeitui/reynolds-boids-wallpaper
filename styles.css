@@ -11,7 +11,14 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; overflow: hidden; }
+ body {
+   margin: 0;
+   overflow: hidden;
+   background: #030812 url("dusk.webp") center bottom / 100% 100% no-repeat;
+ }
+ @media (orientation: portrait) {
+   body { background-size: cover; }
+ }
 canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 #stats-overlay, #toggle-settings, aside {
   position: fixed;

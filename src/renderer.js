@@ -40,8 +40,15 @@ void main() {
     float unfold = 0.64 + 0.52 * smoothValue(0.0, 0.18, progress);
     float shrink = 1.0 - smoothValue(0.32, 1.0, progress);
     vec2 local = aLocal;
-    local.y *= mix(1.0, 0.84 + 0.12 * flap, aWing);
-    local.x += aWing * abs(aLocal.y) * 0.055 * cos(beat);
+     // Broaden the breast and shorten the fork without moving the wing roots.
+     if (aWing == 0.0) {
+        local.y *= mix(2.65, 1.0, smoothstep(0.42, 0.60, -local.x));
+        local.x = max(local.x, -0.76);
+     } else {
+        float span = abs(aLocal.y);
+        local.y *= 0.89 + 0.15 * flap;
+        local.x += span * (0.68 - span + 0.085 * cos(beat));
+     }
     local.y *= mix(1.0, 1.28, dying * smoothValue(0.0, 0.18, progress) * aWing);
     float depth = 0.91 + 0.12 * (0.5 + 0.5 * sin(aPhase * 1.73 + 0.8));
     local *= uSize * depth * mix(1.0, unfold * shrink, dying);
@@ -55,7 +62,7 @@ void main() {
         1.0 - birdPosition.y / max(uViewport.y, 1.0) * 2.0
     );
     gl_Position = vec4(clip, 0.0, 1.0);
-    vLuminance = aLuminance;
+     vLuminance = aLuminance + aWing * (0.04 * flap - 0.10 * abs(aLocal.y));
     vDepth = depth;
     vDeathProgress = aDeathProgress;
     vAlpha = aAlpha;
@@ -86,8 +93,8 @@ float smoothValue(float edge0, float edge1, float value) {
 
 void main() {
     vec3 base = (uRandomColor != 0) ? clamp(vBirdColor, 0.0, 1.0) : uColor;
-    float tone = (vLuminance - 0.64) * 1.5;
-    vec3 feather = base * clamp(1.0 + tone * uContrast, 0.38, 1.0) * vDepth;
+     float tone = (vLuminance - 0.65) * uContrast;
+     vec3 feather = base * clamp(0.94 + tone, 0.44, 1.06) * vDepth;
     float dying = vDeathProgress >= 0.0 ? 1.0 : 0.0;
     float progress = clamp(vDeathProgress, 0.0, 1.0);
     float flash = 1.0 - smoothValue(0.02, 0.32, progress);
@@ -136,7 +143,7 @@ void main() {
     float along = aCorner.x;
     float pointTime = mix(visibleFrom, visibleTo, along);
     float age = clamp((pointTime - cutoff) / max(uDuration, 0.0001), 0.0, 1.0);
-    float fade = smoothValue(0.0, 0.38, age);
+     float fade = smoothValue(0.0, 1.0, age);
     vec2 tangent = to - from;
     float tangentLength = length(tangent);
     vec2 normal = tangentLength > 0.0001 ? vec2(-tangent.y, tangent.x) / tangentLength : vec2(0.0, 1.0);
@@ -175,7 +182,7 @@ void main() {
     float overlap = min(vHalfWidth, vDistance + footprint * 0.5)
                   - max(-vHalfWidth, vDistance - footprint * 0.5);
     float coverage = max(overlap, 0.0) / footprint;
-    float alpha = clamp(0.78 * uBrightness * vFade * coverage, 0.0, 0.92);
+     float alpha = clamp(0.43 * uBrightness * vFade * coverage, 0.0, 0.76);
     if (alpha <= 0.001) discard;
     vec3 base = (uRandomColor != 0) ? clamp(vColor, 0.0, 1.0) : uColor;
     float tone = mix(0.25, 1.0, vFade);
@@ -269,11 +276,11 @@ void main() {
       this.canvas.addEventListener("webglcontextrestored", this._handleContextRestored, false);
 
       const gl = canvas.getContext("webgl2", {
-        alpha: false,
-        depth: false,
-        stencil: false,
-        antialias: false,
-        premultipliedAlpha: false,
+         alpha: true,
+         depth: false,
+         stencil: false,
+         antialias: true,
+         premultipliedAlpha: true,
         preserveDrawingBuffer: false,
         powerPreference: "high-performance"
       });
@@ -471,8 +478,9 @@ void main() {
 
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
-      // Background color matching D3D11 host
-      gl.clearColor(0.012, 0.034, 0.07, 1.0);
+      // Premultiplied night tint over the static sky beneath the canvas.
+       const tint = 1 - settings.backdrop / 100;
+       gl.clearColor(0.012 * tint, 0.034 * tint, 0.07 * tint, tint);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
       // Guard zero-dimension or zero logical size
@@ -491,8 +499,8 @@ void main() {
       this.trailCount = trailCount;
 
       const size = Math.max(1.0, Math.min(16.0, settings.size || 6.58));
-      const brightness = Math.max(0.1, Math.min(2.0, settings.brightness !== undefined ? settings.brightness : 1.31));
-      const contrast = Math.max(0.5, Math.min(2.0, settings.contrast !== undefined ? settings.contrast : 1.2));
+       const brightness = settings.brightness;
+       const contrast = settings.contrast;
       const duration = Math.max(0.1, Math.min(0.5, settings.trailDuration !== undefined ? settings.trailDuration : 0.28));
       const randomColorInt = settings.randomColor ? 1 : 0;
       const color = settings.colorRgb || [0.518, 0.847, 0.878];
