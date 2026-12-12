@@ -6,6 +6,46 @@
   "type": "web",
   "general": {
     "properties": {
+      "quality": {
+        "text": "画质档位（帧率 / 比例 / 拖尾采样）",
+        "type": "combo",
+        "value": "custom",
+        "options": [
+          {
+            "label": "节能 · 30 FPS / 75% / 15 Hz",
+            "value": "eco"
+          },
+          {
+            "label": "标准 · 60 FPS / 100% / 30 Hz",
+            "value": "standard"
+          },
+          {
+            "label": "精细 · 60 FPS / 100% / 60 Hz",
+            "value": "fine"
+          },
+          {
+            "label": "自定义（沿用手动值）",
+            "value": "custom"
+          }
+        ],
+        "order": 100
+      },
+      "seedmode": {
+        "text": "开局方式（切换后重新入场）",
+        "type": "combo",
+        "value": "fixed",
+        "options": [
+          {
+            "label": "固定开局",
+            "value": "fixed"
+          },
+          {
+            "label": "随机开局",
+            "value": "random"
+          }
+        ],
+        "order": 101
+      },
       "count": {
         "text": "鸟群数量",
         "type": "slider",
@@ -13,90 +53,102 @@
         "min": 0,
         "max": 3000,
         "step": 50,
-        "order": 100
+        "order": 102
+      },
+      "speed": {
+        "text": "飞行速度（px/s）",
+        "type": "slider",
+        "value": 87,
+        "min": 20,
+        "max": 240,
+        "step": 1,
+        "fraction": false,
+        "precision": 0,
+        "order": 103
       },
       "size": {
         "text": "鸟体大小",
         "type": "slider",
         "value": 6.58,
-        "min": 1.0,
-        "max": 16.0,
-        "step": 0.01,
-        "fraction": true,
-        "precision": 2,
-        "order": 101
-      },
-      "speed": {
-        "text": "飞行速度（px/s）",
-        "type": "slider",
-        "value": 87.0,
-        "min": 20.0,
-        "max": 240.0,
-        "step": 1.0,
-        "fraction": false,
-        "precision": 0,
-        "order": 102
-      },
-      "speedError": {
-        "text": "个体速度差异",
-        "type": "slider",
-        "value": 0.07,
-        "min": 0.0,
-        "max": 0.5,
-        "step": 0.01,
-        "fraction": true,
-        "precision": 2,
-        "order": 103
-      },
-      "separation": {
-        "text": "分离权重",
-        "type": "slider",
-        "value": 1.38,
-        "min": 0.0,
-        "max": 4.0,
+        "min": 1,
+        "max": 16,
         "step": 0.01,
         "fraction": true,
         "precision": 2,
         "order": 104
       },
-      "alignment": {
-        "text": "对齐权重",
-        "type": "slider",
-        "value": 1.0,
-        "min": 0.0,
-        "max": 4.0,
-        "step": 0.01,
-        "fraction": true,
-        "precision": 2,
-        "order": 105
-      },
-      "cohesion": {
-        "text": "聚合权重",
-        "type": "slider",
-        "value": 0.65,
-        "min": 0.0,
-        "max": 4.0,
-        "step": 0.01,
-        "fraction": true,
-        "precision": 2,
-        "order": 106
-      },
-      "edge": {
-        "text": "边缘回转区",
-        "type": "slider",
-        "value": 0.175,
-        "min": 0.0,
-        "max": 0.35,
-        "step": 0.001,
-        "fraction": true,
-        "precision": 3,
-        "order": 107
-      },
       "trails": {
         "text": "显示拖尾",
         "type": "bool",
         "value": true,
+        "order": 105
+      },
+      "randomColor": {
+        "text": "鸟群渐变配色",
+        "type": "bool",
+        "value": false,
+        "order": 106
+      },
+      "color": {
+        "text": "鸟群颜色",
+        "type": "color",
+        "value": "0.518 0.847 0.878",
+        "condition": "randomColor.value == false",
+        "order": 107
+      },
+      "render_group": {
+        "type": "group",
+        "text": "渲染与统计",
+        "value": "",
         "order": 108
+      },
+      "fps": {
+        "text": "帧率上限",
+        "type": "slider",
+        "value": 60,
+        "min": 15,
+        "max": 120,
+        "step": 1,
+        "order": 109,
+        "condition": "quality.value == \"custom\""
+      },
+      "renderScale": {
+        "text": "渲染比例",
+        "type": "slider",
+        "value": 1,
+        "min": 0.5,
+        "max": 1,
+        "step": 0.01,
+        "fraction": true,
+        "precision": 2,
+        "order": 110,
+        "condition": "quality.value == \"custom\""
+      },
+      "trailHz": {
+        "text": "拖尾采样率",
+        "type": "slider",
+        "value": 30,
+        "min": 10,
+        "max": 60,
+        "step": 1,
+        "condition": "quality.value == \"custom\" && trails.value == true",
+        "order": 111
+      },
+      "showStats": {
+        "text": "显示统计信息",
+        "type": "bool",
+        "value": false,
+        "order": 112
+      },
+      "render_end": {
+        "type": "groupend",
+        "order": 113
+      },
+      "look_group": {
+        "type": "group",
+        "text": "亮度与拖尾",
+        "value": "",
+        "order": 114
       },
       "trailDuration": {
         "text": "拖尾时长（秒）",
@@ -108,48 +160,110 @@
         "fraction": true,
         "precision": 2,
         "condition": "trails.value == true",
-        "order": 109
-      },
-      "color": {
-        "text": "鸟群颜色",
-        "type": "color",
-        "value": "0.518 0.847 0.878",
-        "condition": "randomColor.value == false",
-        "order": 110
-      },
-      "randomColor": {
-        "text": "鸟群渐变配色",
-        "type": "bool",
-        "value": false,
-        "order": 111
+        "order": 115
       },
       "brightness": {
         "text": "亮度",
         "type": "slider",
         "value": 1.31,
         "min": 0.1,
-        "max": 2.0,
+        "max": 2,
         "step": 0.01,
         "fraction": true,
         "precision": 2,
-        "order": 112
+        "order": 116
       },
       "contrast": {
         "text": "对比度",
         "type": "slider",
         "value": 1.2,
         "min": 0.5,
-        "max": 2.0,
+        "max": 2,
         "step": 0.01,
         "fraction": true,
         "precision": 2,
-        "order": 113
+        "order": 117
+      },
+      "look_end": {
+        "type": "groupend",
+        "order": 118
+      },
+      "motion_group": {
+        "type": "group",
+        "text": "飞行规则",
+        "value": "",
+        "order": 119
+      },
+      "speedError": {
+        "text": "个体速度差异",
+        "type": "slider",
+        "value": 0.07,
+        "min": 0,
+        "max": 0.5,
+        "step": 0.01,
+        "fraction": true,
+        "precision": 2,
+        "order": 120
+      },
+      "separation": {
+        "text": "分离权重",
+        "type": "slider",
+        "value": 1.38,
+        "min": 0,
+        "max": 4,
+        "step": 0.01,
+        "fraction": true,
+        "precision": 2,
+        "order": 121
+      },
+      "flock_alignment": {
+        "text": "对齐权重",
+        "type": "slider",
+        "value": 1,
+        "min": 0,
+        "max": 4,
+        "step": 0.01,
+        "fraction": true,
+        "precision": 3,
+        "order": 122
+      },
+      "cohesion": {
+        "text": "聚合权重",
+        "type": "slider",
+        "value": 0.65,
+        "min": 0,
+        "max": 4,
+        "step": 0.01,
+        "fraction": true,
+        "precision": 2,
+        "order": 123
+      },
+      "edge": {
+        "text": "边缘回转区",
+        "type": "slider",
+        "value": 0.175,
+        "min": 0,
+        "max": 0.35,
+        "step": 0.001,
+        "fraction": true,
+        "precision": 3,
+        "order": 124
+      },
+      "motion_end": {
+        "type": "groupend",
+        "order": 125
+      },
+      "area_group": {
+        "type": "group",
+        "text": "活动区域",
+        "value": "",
+        "order": 126
       },
       "avoidTaskbar": {
         "text": "避开任务栏",
         "type": "bool",
         "value": true,
-        "order": 114
+        "order": 127
       },
       "taskbarPosition": {
         "text": "任务栏位置（未知/非底部任务栏手动指定）",
@@ -174,7 +288,7 @@
           }
         ],
         "condition": "avoidTaskbar.value == true",
-        "order": 115
+        "order": 128
       },
       "taskbarMargin": {
         "text": "任务栏避让厚度（px）",
@@ -184,7 +298,7 @@
         "max": 200,
         "step": 1,
         "condition": "avoidTaskbar.value == true",
-        "order": 116
+        "order": 129
       },
       "marginLeft": {
         "text": "左边距（px）",
@@ -193,7 +307,7 @@
         "min": 0,
         "max": 200,
         "step": 1,
-        "order": 117
+        "order": 130
       },
       "marginRight": {
         "text": "右边距（px）",
@@ -202,7 +316,7 @@
         "min": 0,
         "max": 200,
         "step": 1,
-        "order": 118
+        "order": 131
       },
       "marginTop": {
         "text": "上边距（px）",
@@ -211,7 +325,7 @@
         "min": 0,
         "max": 200,
         "step": 1,
-        "order": 119
+        "order": 132
       },
       "marginBottom": {
         "text": "下边距（px）",
@@ -220,43 +334,11 @@
         "min": 0,
         "max": 200,
         "step": 1,
-        "order": 120
+        "order": 133
       },
-      "renderScale": {
-        "text": "渲染比例",
-        "type": "slider",
-        "value": 1.0,
-        "min": 0.5,
-        "max": 1.0,
-        "step": 0.01,
-        "fraction": true,
-        "precision": 2,
-        "order": 121
-      },
-      "fps": {
-        "text": "帧率上限",
-        "type": "slider",
-        "value": 60,
-        "min": 15,
-        "max": 120,
-        "step": 1,
-        "order": 122
-      },
-      "trailHz": {
-        "text": "拖尾采样率",
-        "type": "slider",
-        "value": 30,
-        "min": 10,
-        "max": 60,
-        "step": 1,
-        "condition": "trails.value == true",
-        "order": 123
-      },
-      "showStats": {
-        "text": "显示统计信息",
-        "type": "bool",
-        "value": false,
-        "order": 124
+      "area_end": {
+        "type": "groupend",
+        "order": 134
       }
     }
   },

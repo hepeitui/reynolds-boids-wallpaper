@@ -501,7 +501,6 @@ void main() {
       if (settings.trails && trailCount > 0) {
         const trailPtr = wasm._boids_get_trail_instances();
         const trailFloats = trailCount * 12;
-        const trailData = wasm.HEAPF32.subarray(trailPtr >> 2, (trailPtr >> 2) + trailFloats);
 
         gl.useProgram(this.trailProgram);
         gl.uniform2f(this.trailUniforms.viewport, logicalWidth, logicalHeight);
@@ -516,7 +515,7 @@ void main() {
 
         gl.bindVertexArray(this.trailVao);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.trailInstanceBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, trailData, gl.DYNAMIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, wasm.HEAPF32, gl.DYNAMIC_DRAW, trailPtr >>> 2, trailFloats);
 
         gl.drawArraysInstanced(gl.TRIANGLES, 0, this.trailCornerVertexCount, trailCount);
       }
@@ -525,7 +524,6 @@ void main() {
       if (birdCount > 0) {
         const birdPtr = wasm._boids_get_bird_instances();
         const birdFloats = birdCount * 10;
-        const birdData = wasm.HEAPF32.subarray(birdPtr >> 2, (birdPtr >> 2) + birdFloats);
 
         gl.useProgram(this.birdProgram);
         gl.uniform2f(this.birdUniforms.viewport, logicalWidth, logicalHeight);
@@ -538,7 +536,7 @@ void main() {
 
         gl.bindVertexArray(this.birdVao);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.birdInstanceBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, birdData, gl.DYNAMIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, wasm.HEAPF32, gl.DYNAMIC_DRAW, birdPtr >>> 2, birdFloats);
 
         gl.drawArraysInstanced(gl.TRIANGLES, 0, this.birdMeshVertexCount, birdCount);
       }
